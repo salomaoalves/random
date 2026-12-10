@@ -3,6 +3,8 @@ All functions has a little explanation below them (in its respectively .py file)
 ## config.py
 File responsible for set spotify functions to configure the access, like to connect with spotify (with or without a user credentials) or get the uri from a given spotify url.
 
+It also explains why a playlist can't be read (`playlist_access`): playlists made by Spotify (editorial, mixes, radios, Daily Mix: their ids start with `37i9dQZF1`) are not given by the Spotify API to apps since Nov/2024, even though they open in the app. To use one, copy its songs to a playlist of yours and pass that link.
+
 ## User Cases
 Here, there is general functons that can be used - just random ones. The goal here was to feel the lib.
 - 1. **all_playlists_info.py:** get the X user playlist and show some information.

@@ -11,7 +11,8 @@ def find_playlist(sp, playlist):
 
     if "open.spotify.com/playlist/" in playlist or playlist.startswith("spotify:playlist:"):
         playlist_id = config.get_uri(playlist).split(":")[-1]
-        return sp.playlist(playlist_id, fields="id,name,owner(display_name),external_urls")
+        with config.playlist_access(playlist_id):
+            return sp.playlist(playlist_id, fields="id,name,owner(display_name),external_urls")
 
     results = sp.search(q=playlist, type="playlist", limit=10)["playlists"]["items"]
     results = [item for item in results if item] # search can return null items
@@ -27,11 +28,12 @@ def get_playlist_artists(sp, playlist_id):
     '''Return, for each track of the playlist, its name and the list of its artists ids (and a id -> name dict)'''
 
     # GET /playlists/{id}/items: endpoint of the Feb/2026 Spotify API ('track' was renamed to 'item')
-    page = sp._get(f"playlists/{playlist_id}/items", limit=100)
-    items = page["items"]
-    while page["next"]:
-        page = sp.next(page)
-        items.extend(page["items"])
+    with config.playlist_access(playlist_id): # a playlist found by name can still be one made by Spotify
+        page = sp._get(f"playlists/{playlist_id}/items", limit=100)
+        items = page["items"]
+        while page["next"]:
+            page = sp.next(page)
+            items.extend(page["items"])
 
     tracks_artists, artist_names = [], {}
     for item in items:
@@ -63,13 +65,16 @@ def playlist_genres(playlist, top=None, main_artist_only=False, songs_per_genre=
         and showing the first SONGS_PER_GENRE songs of each genre'''
 
     sp = config.connect()
-    found = find_playlist(sp, playlist)
-    if not found:
-        print(f"Playlist '{playlist}' not found.")
+    try:
+        found = find_playlist(sp, playlist)
+        if not found:
+            print(f"Playlist '{playlist}' not found.")
+            return None
+        print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
+        tracks_artists, artist_names = get_playlist_artists(sp, found["id"])
+    except config.PlaylistNotAvailable as e:
+        print(e)
         return None
-    print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
-
-    tracks_artists, artist_names = get_playlist_artists(sp, found["id"])
     if main_artist_only:
         tracks_artists = [(name, ids[:1]) for name, ids in tracks_artists]
     if not tracks_artists:

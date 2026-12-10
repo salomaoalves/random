@@ -10,11 +10,15 @@ TARGET_ARTIST = "Nome do Artista"    # O artista que você quer remover
 #{'papatinho', 'mc ryan sp', 'conecrewdiretoria', 'família madá', 'mc rodrigo do cn', 'pedro lotto', 'diego thug', 'mc deni', 'dj hv', 'misael', 'tribo da periferia', 'lit up', 'mc samuka', 'letodie', 'mr. catra', 'mc bdk', 'paiva prod', 'ponto de equilíbrio', 'billy billy', 'haikaiss', 'cacife gold', 'duckjay', 'diey', 'mc denny', 'marília mendonça', 'eltin', 'mc lan', 'nog', 'dj dudu coupper', 'teaga', 'andré nine', 'dl funk', '9 house 1', 'hungria', 'mc lipi', 'bagua records', 'braão', 'cts kamika-z', 'projota', 'rapha renó', 'rô rosa', 'r3hab', 'eme lab', 'dj pedro', 'mc caverinha', 'barcellos', 'costa gold', 'wc no beat', 'bonde da stronda', 'kayblack', 'mc surya', 'dj nattan', 'os gemeos da putaria', 'dj marquinhos tm', 'dj gm', 'xamã', 'sid', 'chiocki', 'dj carlinhos da s.r', 'gustah', 'kawe', 'neo beats', 'matuê', 'cacife clandestino', 'haitam', 'shark47', 'mc paulin da capital', 'l7nnon', 'nocivo shomon'}
 
 print("Search music in the playlist...")
-results = sp.playlist_items(PLAYLIST_ID)
-all_msc = results['items']
-while results['next']:
-    results = sp.next(results)
-    all_msc.extend(results['items'])
+try:
+    with config.playlist_access(PLAYLIST_ID):
+        results = sp.playlist_items(PLAYLIST_ID)
+        all_msc = results['items']
+        while results['next']:
+            results = sp.next(results)
+            all_msc.extend(results['items'])
+except config.PlaylistNotAvailable as e:
+    sys.exit(e)
 
 msc_to_remove, all_msc_artist = [], []
 

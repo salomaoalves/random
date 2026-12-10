@@ -46,13 +46,16 @@ def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_ge
     '''
 
     sp = config.connect("playlist-modify-public playlist-modify-private")
-    found = find_playlist(sp, playlist)
-    if not found:
-        print(f"Playlist '{playlist}' not found.")
+    try:
+        found = find_playlist(sp, playlist)
+        if not found:
+            print(f"Playlist '{playlist}' not found.")
+            return None
+        print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
+        tracks_artists, _ = get_playlist_artists(sp, found["id"])
+    except config.PlaylistNotAvailable as e:
+        print(e)
         return None
-    print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
-
-    tracks_artists, _ = get_playlist_artists(sp, found["id"])
     if not tracks_artists:
         print("The playlist has no songs.")
         return None

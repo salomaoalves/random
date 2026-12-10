@@ -1,4 +1,5 @@
 import os
+from contextlib import contextmanager
 import spotipy
 import spotipy.util as util
 from spotipy.oauth2 import SpotifyClientCredentials, SpotifyOAuth
@@ -27,6 +28,27 @@ def connect(scope=''):
     except Exception as e:
         raise RuntimeError('Unable to connect with Spotify') from e
     return sp
+
+
+class PlaylistNotAvailable(Exception):
+    '''The Spotify API refused to give a playlist (not found, private or made by Spotify)'''
+
+
+@contextmanager
+def playlist_access(playlist_id):
+    '''Turn the 403/404 errors of the Spotify API when reading the playlist PLAYLIST_ID into
+        a PlaylistNotAvailable that explains why (the API answers 404 also for playlists that open in the app)'''
+    try:
+        yield
+    except spotipy.SpotifyException as e:
+        if e.http_status not in (403, 404):
+            raise
+        if playlist_id.startswith("37i9dQZF1"): # id of the playlists made by Spotify
+            reason = ("it is a playlist made by Spotify (editorial, mix, radio, Daily Mix...) and, since Nov/2024, "
+                      "the Spotify API doesn't give them to apps. Copy its songs to a playlist of yours and use its link")
+        else:
+            reason = "check the link (it can also be a private playlist of another user)"
+        raise PlaylistNotAvailable(f"Playlist '{playlist_id}' can't be read: {reason}.") from None
 
 
 def get_isthis_artist_br():

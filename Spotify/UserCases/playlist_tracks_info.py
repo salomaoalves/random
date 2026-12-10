@@ -9,13 +9,19 @@ def playlist_tracks_info(playlist_link, AMOUNT=10, gather_all_artist=False):
         artists, name, popularity, gender, album) of the songs the are in the given playlist'''
 
     sp = config.connect('playlist-read-private')
-    results = sp.playlist_items(config.get_uri(playlist_link))
-    all_msc = results["items"]
+    playlist_id = config.get_uri(playlist_link)
+    try:
+        with config.playlist_access(playlist_id):
+            results = sp.playlist_items(playlist_id)
+            all_msc = results["items"]
 
-    # for pagination
-    while results['next']:
-        results = sp.next(results)
-        all_msc.extend(results['items'])
+            # for pagination
+            while results['next']:
+                results = sp.next(results)
+                all_msc.extend(results['items'])
+    except config.PlaylistNotAvailable as e:
+        print(e)
+        return None
     
     main_artist, all_artist = [], []
     for i, track in enumerate(all_msc):
