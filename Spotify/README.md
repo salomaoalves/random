@@ -30,12 +30,12 @@ python playlist_genres.py "Rock Brasil" --songs 5          # show 5 songs of eac
 python playlist_genres.py "https://open.spotify.com/playlist/..." --main-artist   # only the main artist of each song
 ```
 
-## playlist_artists.py
+## playlist_artists_info.py
 Given the link (or name) of a public playlist, show all its artists, in how many songs each one appears and their genres on Spotify (`(no genre)` when Spotify has none).
 ```
-python playlist_artists.py "https://open.spotify.com/playlist/..."              # most songs first
-python playlist_artists.py "https://open.spotify.com/playlist/..." --sort name  # by artist name
-python playlist_artists.py "Rock Brasil" --main-artist                          # only the main artist of each song
+python playlist_artists_info.py "https://open.spotify.com/playlist/..."              # most songs first
+python playlist_artists_info.py "https://open.spotify.com/playlist/..." --sort name  # by artist name
+python playlist_artists_info.py "Rock Brasil" --main-artist                          # only the main artist of each song
 ```
 
 ## similar_playlist.py

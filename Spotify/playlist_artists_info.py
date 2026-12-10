@@ -6,7 +6,7 @@ import config
 from playlist_genres import find_playlist, get_playlist_artists, get_artists_genres
 
 
-def playlist_artists(playlist, main_artist_only=False, sort_by="songs"):
+def playlist_artists_info(playlist, main_artist_only=False, sort_by="songs"):
     '''From the link (or name) of a public playlist, show all its artists, in how many songs each one appears
         and their genres on Spotify
         SORT_BY: 'songs' (most songs first) | 'name' (artist name)'''
@@ -46,4 +46,4 @@ if __name__ == "__main__":
     parser.add_argument("-s", "--sort", choices=("songs", "name"), default="songs", help="sort by number of songs or by artist name (default: songs)")
     args = parser.parse_args()
 
-    playlist_artists(args.playlist, args.main_artist, args.sort)
+    playlist_artists_info(args.playlist, args.main_artist, args.sort)
