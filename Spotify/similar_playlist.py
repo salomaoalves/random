@@ -42,10 +42,10 @@ def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_ge
         with TOTAL_SONGS songs of these genres (split by how common each genre is in the original playlist)
         By default, artists of the original playlist are left out (INCLUDE_ARTISTS to keep them, but not the same songs)
         Only songs released in the last MAX_AGE_DAYS days are used (default: 1 year; 0: no limit)
-        PLAYLIST_NAME: default is 'Like <original playlist name>'
+        PLAYLIST_NAME: default is 'Like <original playlist name>'; if the user already has a playlist with this name, it is replaced
     '''
 
-    sp = config.connect("playlist-modify-public playlist-modify-private")
+    sp = config.connect(config.PLAYLIST_SCOPE)
     try:
         found = find_playlist(sp, playlist)
         if not found:
@@ -88,16 +88,8 @@ def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_ge
     track_uris = track_uris[:total_songs]
 
     playlist_name = playlist_name or f"Like {found['name']}"
-    # POST /me/playlists and /playlists/{id}/items: endpoints of the Feb/2026 Spotify API
-    new_playlist = sp._post("me/playlists", payload={
-        "name": playlist_name,
-        "public": public,
-        "description": f"Songs of the same genres of '{found['name']}': {', '.join(amounts)}"})
-    for i in range(0, len(track_uris), 100): # spotify allow to add only 100 per time
-        sp._post(f"playlists/{new_playlist['id']}/items", payload={"uris": track_uris[i:i+100]})
-
-    print(f"\nPlaylist '{playlist_name}' created with {len(track_uris)} songs: {new_playlist['external_urls']['spotify']}")
-    return new_playlist
+    return config.save_playlist(sp, playlist_name, track_uris,
+        f"Songs of the same genres of '{found['name']}': {', '.join(amounts)}", public)
 
 
 if __name__ == "__main__":

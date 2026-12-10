@@ -8,7 +8,7 @@ from similar_playlist import search_genre_tracks
 def create_genre_playlist(genres, playlist_name=None, total_songs=50, public=False, max_age_days=365):
     '''Create a playlist with TOTAL_SONGS new songs (released in the last MAX_AGE_DAYS days; 0: no limit)
         of the given GENRES (a list, or a string with the genres separated by comma), split equally among them
-        PLAYLIST_NAME: default is 'New <genres>'
+        PLAYLIST_NAME: default is 'New <genres>'; if the user already has a playlist with this name, it is replaced
     '''
 
     if isinstance(genres, str):
@@ -22,7 +22,7 @@ def create_genre_playlist(genres, playlist_name=None, total_songs=50, public=Fal
     base, remainder = divmod(total_songs, len(genres))
     amounts = {genre: base + (i < remainder) for i, genre in enumerate(genres)}
 
-    sp = config.connect("playlist-modify-public playlist-modify-private")
+    sp = config.connect(config.PLAYLIST_SCOPE)
     print(f"Getting {total_songs} new songs of the genres: {', '.join(genres)}...")
     track_uris = []
     for genre, amount in amounts.items():
@@ -38,16 +38,7 @@ def create_genre_playlist(genres, playlist_name=None, total_songs=50, public=Fal
     random.shuffle(track_uris)
 
     playlist_name = playlist_name or f"New {', '.join(genres)}"
-    # POST /me/playlists and /playlists/{id}/items: endpoints of the Feb/2026 Spotify API
-    new_playlist = sp._post("me/playlists", payload={
-        "name": playlist_name,
-        "public": public,
-        "description": f"New songs of the genres: {', '.join(genres)}"})
-    for i in range(0, len(track_uris), 100): # spotify allow to add only 100 per time
-        sp._post(f"playlists/{new_playlist['id']}/items", payload={"uris": track_uris[i:i+100]})
-
-    print(f"\nPlaylist '{playlist_name}' created with {len(track_uris)} songs: {new_playlist['external_urls']['spotify']}")
-    return new_playlist
+    return config.save_playlist(sp, playlist_name, track_uris, f"New songs of the genres: {', '.join(genres)}", public)
 
 
 if __name__ == "__main__":
