@@ -49,6 +49,21 @@ def get_playlist_artists(sp, playlist_id):
     return tracks_artists, artist_names
 
 
+def load_playlist(sp, playlist):
+    '''Find a public playlist by its link (or name), show it and read its songs: return the playlist and the
+        get_playlist_artists result, or None (after printing why) when it isn't found or Spotify refuses it'''
+    try:
+        found = find_playlist(sp, playlist)
+        if not found:
+            print(f"Playlist '{playlist}' not found.")
+            return None
+        print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
+        return (found, *get_playlist_artists(sp, found["id"]))
+    except config.PlaylistNotAvailable as e:
+        print(e)
+        return None
+
+
 def get_artists_genres(sp, artist_ids):
     '''Get the genres of each artist (one request per artist: the batch GET /artists was removed in Feb/2026)'''
     genres = {}
@@ -65,16 +80,10 @@ def playlist_genres(playlist, top=None, main_artist_only=False, songs_per_genre=
         and showing the first SONGS_PER_GENRE songs of each genre'''
 
     sp = config.connect()
-    try:
-        found = find_playlist(sp, playlist)
-        if not found:
-            print(f"Playlist '{playlist}' not found.")
-            return None
-        print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
-        tracks_artists, artist_names = get_playlist_artists(sp, found["id"])
-    except config.PlaylistNotAvailable as e:
-        print(e)
+    loaded = load_playlist(sp, playlist)
+    if not loaded:
         return None
+    _, tracks_artists, artist_names = loaded
     if main_artist_only:
         tracks_artists = [(name, ids[:1]) for name, ids in tracks_artists]
     if not tracks_artists:

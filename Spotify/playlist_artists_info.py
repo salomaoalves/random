@@ -3,7 +3,7 @@ from collections import Counter
 raiz = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(raiz)
 import config
-from playlist_genres import find_playlist, get_playlist_artists, get_artists_genres
+from playlist_genres import load_playlist, get_artists_genres
 
 
 def playlist_artists_info(playlist, main_artist_only=False, sort_by="songs"):
@@ -12,16 +12,10 @@ def playlist_artists_info(playlist, main_artist_only=False, sort_by="songs"):
         SORT_BY: 'songs' (most songs first) | 'name' (artist name)'''
 
     sp = config.connect()
-    try:
-        found = find_playlist(sp, playlist)
-        if not found:
-            print(f"Playlist '{playlist}' not found.")
-            return None
-        print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
-        tracks_artists, artist_names = get_playlist_artists(sp, found["id"])
-    except config.PlaylistNotAvailable as e:
-        print(e)
+    loaded = load_playlist(sp, playlist)
+    if not loaded:
         return None
+    _, tracks_artists, artist_names = loaded
     if main_artist_only:
         tracks_artists = [(name, ids[:1]) for name, ids in tracks_artists]
     if not tracks_artists:

@@ -4,7 +4,7 @@ from collections import Counter
 raiz = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(raiz)
 import config
-from playlist_genres import find_playlist, get_playlist_artists, get_artists_genres
+from playlist_genres import load_playlist, get_artists_genres
 
 
 def search_genre_tracks(sp, genre, amount, skip_artists, skip_songs, max_age_days=365, max_pages=10):
@@ -46,16 +46,10 @@ def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_ge
     '''
 
     sp = config.connect(config.PLAYLIST_SCOPE)
-    try:
-        found = find_playlist(sp, playlist)
-        if not found:
-            print(f"Playlist '{playlist}' not found.")
-            return None
-        print(f"Playlist: {found['name']} (by {found['owner']['display_name']}) - {found['external_urls']['spotify']}")
-        tracks_artists, _ = get_playlist_artists(sp, found["id"])
-    except config.PlaylistNotAvailable as e:
-        print(e)
+    loaded = load_playlist(sp, playlist)
+    if not loaded:
         return None
+    found, tracks_artists, _ = loaded
     if not tracks_artists:
         print("The playlist has no songs.")
         return None
