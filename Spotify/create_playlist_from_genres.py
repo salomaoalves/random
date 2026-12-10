@@ -2,7 +2,7 @@ import argparse, random, sys, os
 raiz = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(raiz)
 import config
-from similar_playlist import search_genre_tracks
+from create_playlist_similar import search_genre_tracks
 
 
 def create_genre_playlist(genres, playlist_name=None, total_songs=50, public=False, max_age_days=365):

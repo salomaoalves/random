@@ -8,19 +8,19 @@ It also saves the playlists of the scripts (`save_playlist`): when you already h
 Here, there is general functons that can be used - just random ones. The goal here was to feel the lib.
 - 1. **all_playlists_info.py:** get the X user playlist and show some information.
 - 2. **playlist_tracks_info.py:** get information about the songs in a given user playlist.
-- 3. **show_user_top_artist_track.py:** get the top X artist and tracks from 1Year|6Months|4Weeks ago from the config user.
-- 4. **get_music_history.py:** list the last 50 tracks played by the config user and save them to `music_history.csv`.
+- 3. **user_top_artists_tracks.py:** get the top X artist and tracks from 1Year|6Months|4Weeks ago from the config user.
+- 4. **user_music_history.py:** list the last 50 tracks played by the config user and save them to `music_history.csv`.
 
-## remove_artist.py
+## playlist_export-remove_tracks.py
 Export every track of a playlist to `musicas.txt` (sorted by artist). The removal of a given artist (`TARGET_ARTIST`) is commented out - uncomment it to remove that artist's tracks.
 
-## random_artist_playlist.py
+## create_playlist_from_artists.py
 Take one of the artist lists of `config.py` (`br`, `latina` or `geral`), get 5 random songs from each artist (from its albums and singles) and put them all in a new playlist. Use `--mode` to choose between random songs (`random`, default) or the most recent songs of each artist (`latest`). The playlist name is optional: by default it is `This is ..  br`, `This is ..  latina` or `This is ..` (for the `geral` list); a name passed in the call overrides it. If you already have a playlist with that name, its songs are replaced (it is updated) instead of creating a new one.
 ```
-python random_artist_playlist.py br                            # playlist 'This is ..  br'
-python random_artist_playlist.py "Playlist name" br            # 5 songs per artist, private playlist
-python random_artist_playlist.py "Playlist name" geral -n 3 --public
-python random_artist_playlist.py "Playlist name" latina --mode latest   # the 5 most recent songs of each artist
+python create_playlist_from_artists.py br                            # playlist 'This is ..  br'
+python create_playlist_from_artists.py "Playlist name" br            # 5 songs per artist, private playlist
+python create_playlist_from_artists.py "Playlist name" geral -n 3 --public
+python create_playlist_from_artists.py "Playlist name" latina --mode latest   # the 5 most recent songs of each artist
 ```
 
 ## playlist_genres.py
@@ -40,19 +40,19 @@ python playlist_artists_info.py "https://open.spotify.com/playlist/..." --sort n
 python playlist_artists_info.py "Rock Brasil" --main-artist                          # only the main artist of each song
 ```
 
-## similar_playlist.py
+## create_playlist_similar.py
 Given the link (or name) of a public playlist, find its most common genres (the genres of its artists) and create a new playlist with songs of these genres, split by how common each genre is in the original playlist. By default, only songs released in the last year are used (`--max-age DAYS` to change it, `0` for no limit), the artists of the original playlist are left out and the new playlist is called `Like <playlist name>`. If you already have a playlist with that name, it is updated (its songs are replaced) instead of creating a new one.
 ```
-python similar_playlist.py "https://open.spotify.com/playlist/..."                  # 50 songs, 5 most common genres
-python similar_playlist.py "https://open.spotify.com/playlist/..." -n 30 -g 3 -N "My mix"
-python similar_playlist.py "Rock Brasil" --include-artists --public                 # also songs of the playlist's artists
-python similar_playlist.py "Rock Brasil" --max-age 90                               # only songs of the last 3 months
+python create_playlist_similar.py "https://open.spotify.com/playlist/..."                  # 50 songs, 5 most common genres
+python create_playlist_similar.py "https://open.spotify.com/playlist/..." -n 30 -g 3 -N "My mix"
+python create_playlist_similar.py "Rock Brasil" --include-artists --public                 # also songs of the playlist's artists
+python create_playlist_similar.py "Rock Brasil" --max-age 90                               # only songs of the last 3 months
 ```
 
-## playlist_genre_based.py
+## create_playlist_from_genres.py
 Create a playlist with new songs (released in the last year) of one or more music genres, separated by comma. The songs are split equally among the genres (50 songs by default) and the playlist is called `BG <genres>`. If you already have a playlist with that name, it is updated (its songs are replaced) instead of creating a new one.
 ```
-python playlist_genre_based.py "rock"                          # 50 new rock songs
-python playlist_genre_based.py "rock, mpb, samba" -n 30         # 10 new songs of each genre
-python playlist_genre_based.py "k-pop" -N "My k-pop" --max-age 90 --public   # only songs of the last 3 months
+python create_playlist_from_genres.py "rock"                          # 50 new rock songs
+python create_playlist_from_genres.py "rock, mpb, samba" -n 30         # 10 new songs of each genre
+python create_playlist_from_genres.py "k-pop" -N "My k-pop" --max-age 90 --public   # only songs of the last 3 months
 ```
