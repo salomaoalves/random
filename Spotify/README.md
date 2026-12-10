@@ -39,9 +39,10 @@ python playlist_artists_info.py "Rock Brasil" --main-artist                     
 ```
 
 ## similar_playlist.py
-Given the link (or name) of a public playlist, find its most common genres (the genres of its artists) and create a new playlist with songs of these genres, split by how common each genre is in the original playlist. By default, the artists of the original playlist are left out and the new playlist is called `Like <playlist name>`.
+Given the link (or name) of a public playlist, find its most common genres (the genres of its artists) and create a new playlist with songs of these genres, split by how common each genre is in the original playlist. By default, only songs released in the last year are used (`--max-age DAYS` to change it, `0` for no limit), the artists of the original playlist are left out and the new playlist is called `Like <playlist name>`.
 ```
 python similar_playlist.py "https://open.spotify.com/playlist/..."                  # 50 songs, 5 most common genres
 python similar_playlist.py "https://open.spotify.com/playlist/..." -n 30 -g 3 -N "My mix"
 python similar_playlist.py "Rock Brasil" --include-artists --public                 # also songs of the playlist's artists
+python similar_playlist.py "Rock Brasil" --max-age 90                               # only songs of the last 3 months
 ```

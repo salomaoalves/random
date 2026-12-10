@@ -1,4 +1,5 @@
 import argparse, random, sys, os
+from datetime import date, timedelta
 from collections import Counter
 raiz = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(raiz)
@@ -6,16 +7,26 @@ import config
 from playlist_genres import find_playlist, get_playlist_artists, get_artists_genres
 
 
-def search_genre_tracks(sp, genre, amount, skip_artists, skip_songs, max_pages=10):
+def search_genre_tracks(sp, genre, amount, skip_artists, skip_songs, max_age_days=365, max_pages=10):
     '''Search songs of a GENRE (a song has the genres of its artists) and return AMOUNT random ones,
-        ignoring songs of SKIP_ARTISTS (ids) and SKIP_SONGS ('song - artist', lower) and one song per artist'''
+        ignoring songs of SKIP_ARTISTS (ids) and SKIP_SONGS ('song - artist', lower) and one song per artist
+        Only songs released in the last MAX_AGE_DAYS days (0: no limit)'''
+
+    query = f'genre:"{genre}"'
+    if max_age_days:
+        cutoff = (date.today() - timedelta(days=max_age_days)).isoformat()
+        query += f" year:{cutoff[:4]}-{date.today().year}" # the search filters only by year...
 
     pool = {} # artist id -> uri, so the playlist isn't filled by a few artists
     for page in range(max_pages): # search returns at most 10 per request
-        results = sp.search(q=f'genre:"{genre}"', type="track", limit=10, offset=page*10)["tracks"]["items"]
+        results = sp.search(q=query, type="track", limit=10, offset=page*10)["tracks"]["items"]
         for track in results:
             if not track or not track["artists"]:
                 continue
+            if max_age_days: # ...so check the full date (YYYY-MM-DD, or YYYY-MM / YYYY)
+                release_date = track["album"]["release_date"]
+                if release_date < cutoff[:len(release_date)]:
+                    continue
             artist_id = track["artists"][0]["id"]
             name = f"{track['name']} - {track['artists'][0]['name']}".lower()
             if artist_id in skip_artists or name in skip_songs:
@@ -26,10 +37,11 @@ def search_genre_tracks(sp, genre, amount, skip_artists, skip_songs, max_pages=1
     return random.sample(list(pool.values()), min(amount, len(pool)))
 
 
-def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_genres=5, include_artists=False, public=False):
+def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_genres=5, include_artists=False, public=False, max_age_days=365):
     '''From the link (or name) of a public playlist, find its TOP_GENRES most common genres and create a new playlist
         with TOTAL_SONGS songs of these genres (split by how common each genre is in the original playlist)
         By default, artists of the original playlist are left out (INCLUDE_ARTISTS to keep them, but not the same songs)
+        Only songs released in the last MAX_AGE_DAYS days are used (default: 1 year; 0: no limit)
         PLAYLIST_NAME: default is 'Like <original playlist name>'
     '''
 
@@ -62,7 +74,7 @@ def create_similar_playlist(playlist, playlist_name=None, total_songs=50, top_ge
     print(f"Getting {total_songs} songs of the genres: {', '.join(amounts)}...")
     track_uris = []
     for genre, amount in amounts.items():
-        tracks = [uri for uri in search_genre_tracks(sp, genre, amount, skip_artists, skip_songs) if uri not in track_uris]
+        tracks = [uri for uri in search_genre_tracks(sp, genre, amount, skip_artists, skip_songs, max_age_days) if uri not in track_uris]
         print(f"   + {len(tracks)} songs of {genre}")
         track_uris.extend(tracks)
 
@@ -93,6 +105,7 @@ if __name__ == "__main__":
     parser.add_argument("-g", "--genres", type=int, default=5, help="use the GENRES most common genres of the playlist (default: 5)")
     parser.add_argument("--include-artists", action="store_true", help="allow songs of artists already in the playlist (default: only other artists)")
     parser.add_argument("--public", action="store_true", help="create a public playlist (default: private)")
+    parser.add_argument("-a", "--max-age", type=int, default=365, help="only songs released in the last MAX_AGE days; 0 for no limit (default: 365)")
     args = parser.parse_args()
 
-    create_similar_playlist(args.playlist, args.name, args.songs, args.genres, args.include_artists, args.public)
+    create_similar_playlist(args.playlist, args.name, args.songs, args.genres, args.include_artists, args.public, args.max_age)
