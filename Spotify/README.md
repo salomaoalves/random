@@ -47,10 +47,10 @@ python similar_playlist.py "Rock Brasil" --include-artists --public             
 python similar_playlist.py "Rock Brasil" --max-age 90                               # only songs of the last 3 months
 ```
 
-## genre_playlist.py
+## playlist_genre_based.py
 Create a playlist with new songs (released in the last year) of one or more music genres, separated by comma. The songs are split equally among the genres (50 songs by default) and the playlist is called `New <genres>`.
 ```
-python genre_playlist.py "rock"                          # 50 new rock songs
-python genre_playlist.py "rock, mpb, samba" -n 30         # 10 new songs of each genre
-python genre_playlist.py "k-pop" -N "My k-pop" --max-age 90 --public   # only songs of the last 3 months
+python playlist_genre_based.py "rock"                          # 50 new rock songs
+python playlist_genre_based.py "rock, mpb, samba" -n 30         # 10 new songs of each genre
+python playlist_genre_based.py "k-pop" -N "My k-pop" --max-age 90 --public   # only songs of the last 3 months
 ```
