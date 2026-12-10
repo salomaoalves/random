@@ -31,7 +31,7 @@ python playlist_genres.py "https://open.spotify.com/playlist/..." --main-artist 
 ```
 
 ## playlist_artists.py
-Given the link (or name) of a public playlist, show all its artists and in how many songs each one appears.
+Given the link (or name) of a public playlist, show all its artists, in how many songs each one appears and their genres on Spotify (`(no genre)` when Spotify has none).
 ```
 python playlist_artists.py "https://open.spotify.com/playlist/..."              # most songs first
 python playlist_artists.py "https://open.spotify.com/playlist/..." --sort name  # by artist name
