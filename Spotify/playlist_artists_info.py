@@ -37,7 +37,6 @@ def playlist_artists_info(playlist, main_artist_only=False, sort_by="songs"):
     width = len(str(len(artists))) # align the names after the numbers
     for i, (artist_id, count) in enumerate(artists, 1):
         print(f"   {i:>{width}}. {artist_names[artist_id]:<40} {count:>4} songs   {', '.join(genres[artist_id]) or '(no genre)'}")
-    print(f"\nTotal: {len(tracks_artists)} songs | {len(artists)} artists")
     return {artist_names[artist_id]: {"songs": count, "genres": genres[artist_id]} for artist_id, count in artists}
 
 
