@@ -29,6 +29,45 @@ def connect(scope=''):
     return sp
 
 
+# permissions needed to find the user's playlists (private ones too) and to create/update them
+PLAYLIST_SCOPE = "playlist-read-private playlist-modify-public playlist-modify-private"
+
+
+def find_my_playlist(sp, playlist_name):
+    '''Return the playlist of the logged user called exactly PLAYLIST_NAME (or None if there is none)'''
+    my_id = sp._get("me")["id"]
+    page = sp._get("me/playlists", limit=50)
+    while True:
+        for playlist in page["items"]:
+            if playlist and playlist["name"] == playlist_name and playlist["owner"]["id"] == my_id:
+                return playlist
+        if not page["next"]:
+            return None
+        page = sp.next(page)
+
+
+def save_playlist(sp, playlist_name, track_uris, description, public=False):
+    '''Put TRACK_URIS in the user's playlist called PLAYLIST_NAME: if the user already has one with this name,
+        its details and all its songs are replaced (never a second playlist with the same name); else it is created'''
+
+    details = {"name": playlist_name, "public": public, "description": description}
+    # /me/playlists, /playlists/{id} and /playlists/{id}/items: endpoints of the Feb/2026 Spotify API
+    playlist = find_my_playlist(sp, playlist_name)
+    if playlist: # update it: new details and the PUT replaces all its songs by the first 100
+        sp._put(f"playlists/{playlist['id']}", payload=details)
+        sp._put(f"playlists/{playlist['id']}/items", payload={"uris": track_uris[:100]})
+        action = "updated"
+    else:
+        playlist = sp._post("me/playlists", payload=details)
+        sp._post(f"playlists/{playlist['id']}/items", payload={"uris": track_uris[:100]})
+        action = "created"
+    for i in range(100, len(track_uris), 100): # spotify allow to add only 100 per time
+        sp._post(f"playlists/{playlist['id']}/items", payload={"uris": track_uris[i:i+100]})
+
+    print(f"\nPlaylist '{playlist_name}' {action} with {len(track_uris)} songs: {playlist['external_urls']['spotify']}")
+    return playlist
+
+
 def get_isthis_artist_br():
     return ['Adoniran Barbosa'
         , 'Arthur Verocai'
