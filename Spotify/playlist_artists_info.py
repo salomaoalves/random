@@ -36,6 +36,7 @@ def playlist_artists_info(playlist, main_artist_only=False, sort_by="songs"):
     print(f"\n{len(artists)} artists in {len(tracks_artists)} songs:")
     for artist_id, count in artists:
         print(f"   {artist_names[artist_id]:<40} {count:>4} songs   {', '.join(genres[artist_id]) or '(no genre)'}")
+    print(f"\nTotal: {len(tracks_artists)} songs | {len(artists)} artists")
     return {artist_names[artist_id]: {"songs": count, "genres": genres[artist_id]} for artist_id, count in artists}
 
 
