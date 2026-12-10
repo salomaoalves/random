@@ -52,7 +52,7 @@ python similar_playlist.py "Rock Brasil" --max-age 90                           
 ```
 
 ## playlist_genre_based.py
-Create a playlist with new songs (released in the last year) of one or more music genres, separated by comma. The songs are split equally among the genres (50 songs by default) and the playlist is called `New <genres>`. If you already have a playlist with that name, it is updated (its songs are replaced) instead of creating a new one.
+Create a playlist with new songs (released in the last year) of one or more music genres, separated by comma. The songs are split equally among the genres (50 songs by default) and the playlist is called `BG <genres>`. If you already have a playlist with that name, it is updated (its songs are replaced) instead of creating a new one.
 ```
 python playlist_genre_based.py "rock"                          # 50 new rock songs
 python playlist_genre_based.py "rock, mpb, samba" -n 30         # 10 new songs of each genre

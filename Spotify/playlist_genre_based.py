@@ -8,7 +8,7 @@ from similar_playlist import search_genre_tracks
 def create_genre_playlist(genres, playlist_name=None, total_songs=50, public=False, max_age_days=365):
     '''Create a playlist with TOTAL_SONGS new songs (released in the last MAX_AGE_DAYS days; 0: no limit)
         of the given GENRES (a list, or a string with the genres separated by comma), split equally among them
-        PLAYLIST_NAME: default is 'New <genres>'; if the user already has a playlist with this name, it is replaced
+        PLAYLIST_NAME: default is 'BG <genres>'; if the user already has a playlist with this name, it is replaced
     '''
 
     if isinstance(genres, str):
@@ -37,14 +37,14 @@ def create_genre_playlist(genres, playlist_name=None, total_songs=50, public=Fal
         return None
     random.shuffle(track_uris)
 
-    playlist_name = playlist_name or f"New {', '.join(genres)}"
+    playlist_name = playlist_name or f"BG {', '.join(genres)}"
     return config.save_playlist(sp, playlist_name, track_uris, f"New songs of the genres: {', '.join(genres)}", public)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create a playlist with new songs of one or more music genres")
     parser.add_argument("genres", help="music genres, separated by comma (e.g. \"rock, mpb\")")
-    parser.add_argument("-N", "--name", default=None, help="name of the new playlist (default: 'New <genres>')")
+    parser.add_argument("-N", "--name", default=None, help="name of the new playlist (default: 'BG <genres>')")
     parser.add_argument("-n", "--songs", type=int, default=50, help="number of songs of the new playlist (default: 50)")
     parser.add_argument("--public", action="store_true", help="create a public playlist (default: private)")
     parser.add_argument("-a", "--max-age", type=int, default=365, help="only songs released in the last MAX_AGE days; 0 for no limit (default: 365)")
